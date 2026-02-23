@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chá de Casa Nova - Dani & Will</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@300;400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f4efe9;
+            font-family: 'Montserrat', sans-serif;
+            color: #4a3f39;
+        }
+
+        #loading {
+            position: fixed;
+            inset: 0;
+            background: #f4efe9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .cuscuzeira {
+            width: 160px;
+            animation: flutuar 3.5s ease-in-out forwards;
+        }
+
+        @keyframes flutuar {
+            0% {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+
+            75% {
+                transform: translateY(5px);
+            }
+
+            100% {
+                transform: translateY(0);
+            }
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 40px;
+            margin: 0;
+            color: #8c6b5f;
+        }
+
+        header p {
+            font-size: 16px;
+            margin-top: 10px;
+            letter-spacing: 2px;
+            color: #b48a78;
+        }
+
+        .divisor {
+            width: 60px;
+            height: 2px;
+            background: #b48a78;
+            margin: 20px auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            padding: 30px 40px 70px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .numero {
+            font-size: 12px;
+            font-weight: 500;
+            color: #b48a78;
+        }
+
+        .card h3 {
+            margin: 8px 0 12px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            background: #8c6b5f;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 6px;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .indisponivel {
+            background: #d3c7c1 !important;
+            cursor: not-allowed;
+        }
+
+        .sugestao {
+            background: #b48a78;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 340px;
+            max-width: 95%;
+            text-align: center;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            font-size: 13px;
+            color: #b48a78;
+        }
+             /* ===== MOBILE 2 COLUNAS ===== */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 20px;
+                gap: 15px;
+            }
+
+            .card img {
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loading">
+        <img src="img/home.png" class="cuscuzeira">
+    </div>
+
+    <header>
+        <h1>Chá de Casa Nova</h1>
+        <div class="divisor"></div>
+        <p>Dani & Will</p>
+    </header>
+
+    <div class="grid" id="lista"></div>
+
+    <div class="modal" id="modal">
+        <div class="modal-box">
+            <h3>Reservar Presente</h3>
+            <input type="text" id="nome" placeholder="Seu nome">
+            <input type="text" id="telefone" placeholder="Seu telefone" maxlength="15">
+            <button onclick="confirmar()">Confirmar Reserva</button>
+            <button onclick="fechar()" style="margin-top:8px;background:#b48a78;">Cancelar</button>
+        </div>
+    </div>
+
+    <footer>Com carinho, aguardamos você 💛</footer>
+
+    <script>
+
+        setTimeout(() => { document.getElementById("loading").style.display = "none"; }, 3500);
+
+        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbxKbaekqRztzUyqEie8zEl_qSx67KGy-HUX4w07YenCQZA7S_ZbxTTM4kPVof6h_0gH2g/exec";
+
+        const presentes = [
+            "Fruteira de vidro",
+            "Boleira de vidro",
+            "Processador",
+            "Jogo de taça de água",
+            "Puff p/ sala",
+            "Mesinha de centro (off white)",
+            "Panela de indução",
+            "Panela de indução",
+            "Jogo de cama",
+            "Utensílios de cozinha",
+            "Tábua de corte",
+            "Jarra de suco",
+            "Tapetes p/ banheiro"
+            , "Jogo de toalha",
+            "Puff p/ sala",
+            "Jogo de cama",
+            "Utensílios p/ banheiro",
+            "Jogo de toalha",
+            "Jogo americano (Mod.05 dourado guard.vermelho)",
+            "Sanduicheira",
+            "Aspirador de pó",
+            "Aparador Buffet (Off White / Nature)",
+            "Aparelho de jantar",
+            "Lixeira Inteligente",
+            "Ferro de passar",
+            "Marmitas de vidro",
+            "Jogo de faca",
+            "Cafeteira",
+            "Jogo de sobremesa",
+            "Jogo de cama",
+            "Espelho p/ banheiro",
+            "Espelho p/ quarto",
+            "Kit licoreira",
+            "Tapete p/ sala de estar",
+            "Tapete p/ sala de jantar",
+            "Toalha de mesa plástica transparente (redonda)",
+            "Centro de mesa decorativo",
+            "Vale presente R$ 100,00",
+            "Vale presente R$ 100,00",
+            "Vale presente R$ 100,00",
+            
+        ];
+
+        const linksCompra = [
+            "https://www.mercadolivre.com.br/fruteira-de-mesa-em-vidro-redonda-brasilia-com-pe-21cm-dumiat/p/MLB47242450?pdp_filters=item_id%3AMLB5579856742&from=gshop&matt_tool=37064035&matt_internal_campaign_id=&matt_word=&matt_source=google&matt_campaign_id=22090354481&matt_ad_group_id=173090607836&matt_match_type=&matt_network=g&matt_device=c&matt_creative=727882733031&matt_keyword=&matt_ad_position=&matt_ad_type=pla&matt_merchant_id=735098639&matt_product_id=MLB47242450-product&matt_product_partition_id=2388010525626&matt_target_id=aud-1966858076296:pla-2388010525626&cq_src=google_ads&cq_cmp=22090354481&cq_net=g&cq_plt=gp&cq_med=pla&gad_source=1&gad_campaignid=22090354481&gbraid=0AAAAAD93qcA5og0BRN3M6FIFvaRFB3lke&gclid=Cj0KCQiAhtvMBhDBARIsAL26pjHPJiZozXzLnLt4BOfvxlBk41lEEW0BEH5K7ks69waHFxUqstm_7u0aAn-bEALw_wcB",
+            "https://www.mercadolivre.com.br/conjunto-boleira-vidro-vitazza-com-pe/p/MLB24118165?pdp_filters=item_id%3AMLB6239071676&from=gshop&matt_tool=48995110&matt_internal_campaign_id=&matt_word=&matt_source=google&matt_campaign_id=22603531562&matt_ad_group_id=181244933895&matt_match_type=&matt_network=g&matt_device=c&matt_creative=758138322200&matt_keyword=&matt_ad_position=&matt_ad_type=pla&matt_merchant_id=735128188&matt_product_id=MLB24118165-product&matt_product_partition_id=2429959781261&matt_target_id=aud-1966858076296:pla-2429959781261&cq_src=google_ads&cq_cmp=22603531562&cq_net=g&cq_plt=gp&cq_med=pla&gad_source=1&gad_campaignid=22603531562&gbraid=0AAAAAD93qcCgkk3BFSavcKnq6vMTcTnGX&gclid=Cj0KCQiAhtvMBhDBARIsAL26pjHqz2OIqJ_PAgfHtBP9Fg150VEYFcP2vKeFBPE-AdF9F4yT3eXfArYaAh8zEALw_wcB",
+            "https://www.amazon.com.br/Processador-Mondial-Turbo-Pratic-Preto/dp/B08PPQ9TFL/ref=asc_df_B08PPQ9TFL?mcid=08e7ef5c210a3715a45087538dc88ff5&tag=googleshopp00-20&linkCode=df0&hvadid=709968341272&hvpos=&hvnetw=g&hvrand=4461725506981213769&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-1237015083726&language=pt_BR&gad_source=1&th=1",
+            "https://www.mercadolivre.com.br/jogo-6-taca-diamante-copo-vidro-transparente-340ml-cor-mbar/p/MLB29356488?pdp_filters=item_id%3AMLB5466711604&from=gshop&matt_tool=48995110&matt_internal_campaign_id=&matt_word=&matt_source=google&matt_campaign_id=22603531562&matt_ad_group_id=181244933895&matt_match_type=&matt_network=g&matt_device=c&matt_creative=758138322200&matt_keyword=&matt_ad_position=&matt_ad_type=pla&matt_merchant_id=735098639&matt_product_id=MLB29356488-product&matt_product_partition_id=2429959781261&matt_target_id=aud-1966857867496:pla-2429959781261&cq_src=google_ads&cq_cmp=22603531562&cq_net=g&cq_plt=gp&cq_med=pla&gad_source=1&gad_campaignid=22603531562&gbraid=0AAAAAD93qcCgkk3BFSavcKnq6vMTcTnGX&gclid=Cj0KCQiAhtvMBhDBARIsAL26pjFwIkbtGSqDUtSv2mDP0ucejQE7aPgqv6BvbQzfGuZykr-2TR0lTbwaAkjzEALw_wcB",
+            "https://shopee.com.br/product/1028096194/18599247021?d_id=0fa8a&uls_trackid=54vhb8is01qq&utm_content=2mnvhEcjgNJ3nQrYJiucFYjKCc6T",
+            "https://shopee.com.br/product/1206479030/18697982102?d_id=0fa8a&uls_trackid=54vhb9p30028&utm_content=2mnvhEcjgTM52qAteGE5LqLuN34b",
+            "https://www.magazineluiza.com.br/panela-de-pressao-brinox-42l-bege-vanilla/p/237084500/ud/udpp/?&seller_id=magazineluiza&utm_source=google&utm_medium=cpc&utm_term=83280&utm_campaign=google_eco_per_ven_pla_all_apo_1p_ep-ud-mc_csp&utm_content=&partner_id=83280&gclsrc=aw.ds&gad_source=1&gad_campaignid=23354087644&gbraid=0AAAAAD4zZmQs8n5PMR9rWB--NEOTlDlNJ&gclid=Cj0KCQiAhtvMBhDBARIsAL26pjEGktqiATqwnCtmt57YU3dT73v6hcMeyUbToRXFKwvcvlI43bnUq1MaAiIsEALw_wcB",
+            "https://www.amazon.com.br/Frigideiras-Antiaderentes-Cer%C3%A2micas-Esp%C3%A1tula-Lecce/dp/B0GGTV3WBY/ref=asc_df_B0GGTV3WBY?mcid=46e4f3283e0e33d9ad927a4152b67ab1&tag=googleshopp00-20&linkCode=df0&hvadid=786957035405&hvpos=&hvnetw=g&hvrand=3092892702049643391&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2464788981310&psc=1&language=pt_BR&gad_source=1",
+            "https://www.amazon.com.br/Cobre-Leito-Completo-Solteiro-Marfim/dp/B0F91X36GS/ref=asc_df_B0F91X36GS?mcid=e8dadf3c5fd6361187730912d5736c32&tag=googleshopp00-20&linkCode=df0&hvadid=733521233696&hvpos=&hvnetw=g&hvrand=13893940338131685979&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2422157609166&language=pt_BR&gad_source=1&th=1",
+            "https://www.amazon.com.br/Kit-Utens%C3%ADlios-Cozinha-Silicone-Premium/dp/B0CP46SFH7/ref=asc_df_B0CP46SFH7?mcid=4c65e5552fd53c3c8a08a3fc8a37036e&tag=googleshopp00-20&linkCode=df0&hvadid=709964506283&hvpos=&hvnetw=g&hvrand=16467095497118682874&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2303573230684&language=pt_BR&gad_source=1&th=1",
+            "https://www.amazon.com.br/Madeira-Churrasco-Grande-Legumes-Bamboo/dp/B0CH1KTNWW/ref=asc_df_B0CH1KTNWW?mcid=6e1f048977713ba1a4b8fe7e36f75a4f&tag=googleshopp00-20&linkCode=df0&hvadid=709964506241&hvpos=&hvnetw=g&hvrand=4313363603633510422&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2282654158208&psc=1&language=pt_BR&gad_source=1",
+            "https://www.amazon.com.br/Jarra-Suco-Vidro-Transparente-2l/dp/B0F99FJXSC?th=1",
+            "https://shopee.com.br/product/800976471/18999899132?gads_t_sig=VTJGc2RHVmtYMTlxTFVSVVRrdENkVEdTU3BlMW9zMXB6bGYrZ0J1VEdQdmdGWktwUW5FMzdmeDQ2MGpJaVcxa29vWDRtaWpjOExaL2NMWVdWd01MTXRVbjR3UUdBdVg0RGljMzViUE5kVnNIVmc0RWUydXM5Nm1DT3l3Z0IrWDR1ZzE4a200bU9yZWpyUXhuWTZ4Z0R3PT0&gad_source=1&gad_campaignid=23353217471&gbraid=0AAAAACoEtRm3m3xBreEYIIC4-3n0ms__r&gclid=Cj0KCQiAhtvMBhDBARIsAL26pjGys004i5UWZeke4zZn_UqEvJjjxXngoz7ul_IYdxRBuUAqFmKyzZ8aAkRREALw_wcB",
+            "https://www.amazon.com.br/PE%C3%87AS-BANHO-EMPIRE-URBANO-MEDIDAS/dp/B08X1K3RGF/ref=asc_df_B08X1XC23L?mcid=dde0e3eccab034d19274c5eb20835967&tag=googleshopp00-20&linkCode=df0&hvadid=709968340978&hvpos=&hvnetw=g&hvrand=11035745195815861802&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2310336970740&language=pt_BR&gad_source=1&th=1",
+            "https://shopee.com.br/product/1028096194/18599247021?d_id=0fa8a&uls_trackid=54vhb8is01qq&utm_content=2mnvhEcjgNJ3nQrYJiucFYjKCc6T",
+            "https://www.amazon.com.br/Cobre-Leito-Completo-Solteiro-Marfim/dp/B0F91X36GS/ref=asc_df_B0F91X36GS?mcid=e8dadf3c5fd6361187730912d5736c32&tag=googleshopp00-20&linkCode=df0&hvadid=733521233696&hvpos=&hvnetw=g&hvrand=13893940338131685979&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2422157609166&language=pt_BR&gad_source=1&th=1",
+            "https://shopee.com.br/product/540554153/23193141717?gads_t_sig=VTJGc2RHVmtYMTlxTFVSVVRrdENkVEdTU3BlMW9zMXB6bGYrZ0J1VEdQdUthZjVzdk1haU1Sekp1eFNJQUo1YUF6VkRxZnJJRGZxRWIyRlRwUEZDU3BnVlRQUVc3Y3pxSXcwTU0xUDd2OGVaSWwyL0R1Q0ZkQnNwR3NLWTg1Ym0yYzNnUzZpTzFEYk10c3JGcXZxYUhnPT0&gad_source=1&gad_campaignid=23353217471&gbraid=0AAAAACoEtRm3m3xBreEYIIC4-3n0ms__r&gclid=Cj0KCQiAhtvMBhDBARIsAL26pjEyBLkrjKKuG2NFKlC-qQ7YAiAYArq_20_gZJ0xX9QBD958ofedWMsaAnjOEALw_wcB",
+            "https://shopee.com.br/product/540554153/23193141717?gads_t_sig=VTJGc2RHVmtYMTlxTFVSVVRrdENkVEdTU3BlMW9zMXB6bGYrZ0J1VEdQdUthZjVzdk1haU1Sekp1eFNJQUo1YUF6VkRxZnJJRGZxRWIyRlRwUEZDU3BnVlRQUVc3Y3pxSXcwTU0xUDd2OGVaSWwyL0R1Q0ZkQnNwR3NLWTg1Ym0yYzNnUzZpTzFEYk10c3JGcXZxYUhnPT0&gad_source=1&gad_campaignid=23353217471&gbraid=0AAAAACoEtRm3m3xBreEYIIC4-3n0ms__r&gclid=Cj0KCQiAhtvMBhDBARIsAL26pjEyBLkrjKKuG2NFKlC-qQ7YAiAYArq_20_gZJ0xX9QBD958ofedWMsaAnjOEALw_wcB",
+            "https://produto.mercadolivre.com.br/MLB-1797243970-jogo-americano-redondo-6-pecas-6-guardanapos-6-porta-gua-_JM?attributes=PATTERN_NAME%3ATW9kLiA1IERvdXJhZG8gR3VhcmQgVmVybWVsaG8%3D&quantity=1&picker=true&matt_tool=62095733&matt_internal_campaign_id=302619323&matt_word=&matt_source=google&matt_campaign_id=22883155151&matt_ad_group_id=187800886002&matt_match_type=&matt_network=g&matt_device=c&matt_creative=776588551098&matt_keyword=&matt_ad_position=&matt_ad_type=pla&matt_merchant_id=259783014&matt_product_id=MLB1797243970&matt_product_partition_id=2445887876337&matt_target_id=aud-1966919989813%3Apla-2445887876337&cq_src=google_ads&cq_cmp=22883155151&cq_net=g&cq_plt=gp&cq_med=pla&gad_source=1&gad_campaignid=22883155151&gbraid=0AAAAAD93qcDVBu1miwwT4IIWyunEpPvBa…",
+            "https://www.amazon.com.br/Sanduicheira-Grill-Brit%C3%A2nia-BGR27I-Press/dp/B0B5B7ZCZZ/ref=asc_df_B0B5B7ZCZZ?mcid=c9f34085a95c3734a29ad2ccafc4dcdf&tag=googleshopp00-20&linkCode=df0&hvadid=709870389015&hvpos=&hvnetw=g&hvrand=1989899500756934133&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-1732563166288&psc=1&language=pt_BR&gad_source=1",
+            "https://www.amazon.com.br/MONDIAL-Aspirador-Turbo-Cycle-Vermelho/dp/B07JFSM214/ref=asc_df_B07JFSM214?mcid=a545cd0359a33480963866679b206a15&tag=googleshopp00-20&linkCode=df0&hvadid=709968341272&hvpos=&hvnetw=g&hvrand=6772078623243468221&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-810989227094&language=pt_BR&gad_source=1&th=1",
+            "https://m.magazineluiza.com.br/aparador-buffet-bar-retro-florenca-com-adega-suporte-pes-palito-cores-disponiveis-lojas-comprou-chegou/p/ajg99dk03g/mo/bamo/?seller_id=lojascc",
+            "https://www.amazon.com.br/Aparelho-Jantar-Ch%C3%A1-pe%C3%A7as-Maresias/dp/B0BZ54N724/ref=asc_df_B0BZ54N724?mcid=fe5f5b83d57e35f88911d825fcf9034e&tag=googleshopp00-20&linkCode=df0&hvadid=709964506244&hvpos=&hvnetw=g&hvrand=11955443980952522596&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2202273973156&psc=1&language=pt_BR&gad_source=1",
+            "https://www.amazon.com.br/dp/B0DW7RK1WB/ref=sspa_dk_detail_2?pd_rd_i=B0DW7RK1WB&pd_rd_w=K3LN8&content-id=amzn1.sym.1868afab-d777-4b70-8899-1b323ad91d95&pf_rd_p=1868afab-d777-4b70-8899-1b323ad91d95&pf_rd_r=4FZWMJERM9SM4G7ECWMH&pd_rd_wg=42Fb3&pd_rd_r=5416e4b8-3e90-44e3-b43d-d11aecde36ab&sp_csd=d2lkZ2V0TmFtZT1zcF9kZXRhaWw&th=1",
+            "https://www.amazon.com.br/Ferro-passar-Electrolux-antiaderente-vertical/dp/B09LJYZWX7/ref=asc_df_B09LJYZWX7?mcid=f398fdb6ae51341a812dea4e222b063d&tag=googleshopp00-20&linkCode=df0&hvadid=709964506301&hvpos=&hvnetw=g&hvrand=12080305198779110556&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-1643937948908&language=pt_BR&gad_source=1&th=1",
+            "https://www.amazon.com.br/Potes-Vidro-Herm%C3%A9tico-Marmita-Microondas/dp/B07QJXQHQ3/ref=asc_df_B07QJXQHQ3?mcid=3139511018203e7eb207cb67e9ae8876&tag=googleshopp00-20&linkCode=df0&hvadid=709964506241&hvpos=&hvnetw=g&hvrand=602444205692933013&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-908467657103&psc=1&language=pt_BR&gad_source=1",
+            "https://www.amazon.com.br/Tramontina-JOGO-FACAS-PLENUS-Preto/dp/B09SBNMDWQ/ref=asc_df_B09SBNMDWQ?mcid=f5ac93f5a75735879ed1f77ca42f4ce2&tag=googleshopp00-20&linkCode=df0&hvadid=709964506220&hvpos=&hvnetw=g&hvrand=440975345415277839&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-1655613881722&psc=1&language=pt_BR&gad_source=1",
+            "https://www.amazon.com.br/Cafeteira-El%C3%A9trica-Dolce-Arome-Mondial/dp/B0955BGR9T/ref=asc_df_B0955BGR9T?mcid=8614d12581eb313aa35b1e892e5384f0&tag=googleshopp00-20&linkCode=df0&hvadid=709964506256&hvpos=&hvnetw=g&hvrand=16847013494241402828&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-1416591482150&language=pt_BR&gad_source=1&th=1",
+            "https://www.amazon.com.br/WOLFF-Conjunto-Pe%C3%A7as-Sobremesa-Geneva/dp/B0CTD3R6JN/ref=asc_df_B0CTD3R6JN?mcid=cd424e2400e13595bae97c2db4bc76b5&tag=googleshopp00-20&linkCode=df0&hvadid=709964506244&hvpos=&hvnetw=g&hvrand=11535931402727031467&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2331566710759&psc=1&language=pt_BR&gad_source=1",
+            "https://www.amazon.com.br/Cobre-Leito-Completo-Solteiro-Marfim/dp/B0F91X36GS/ref=asc_df_B0F91X36GS?mcid=e8dadf3c5fd6361187730912d5736c32&tag=googleshopp00-20&linkCode=df0&hvadid=733521233696&hvpos=&hvnetw=g&hvrand=13893940338131685979&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2422157609166&language=pt_BR&gad_source=1&th=1",
+            "https://www.amazon.com.br/Espelho-Redondo-Decora%C3%A7%C3%A3o-Moderna-Banheiro/dp/B0FJ2SJKJW/ref=asc_df_B0FJ2THXQZ?mcid=22e2a3196eb33d8ebce650d35de20b53&tag=googleshopp00-20&linkCode=df0&hvadid=709968340951&hvpos=&hvnetw=g&hvrand=2394698933858394339&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2440504534026&language=pt_BR&gad_source=1&th=1",
+            "https://www.mercadolivre.com.br/espelho-100x50-orgnico-corpo-inteiro-grande-moldur-caramelo/p/MLB55868679?pdp_filters=item_id%3AMLB6224444828&from=gshop&matt_tool=39226283&matt_internal_campaign_id=&matt_word=&matt_source=google&matt_campaign_id=23233871478&matt_ad_group_id=193337963947&matt_match_type=&matt_network=g&matt_device=c&matt_creative=788593136301&matt_keyword=&matt_ad_position=&matt_ad_type=pla&matt_merchant_id=735098660&matt_product_id=MLB55868679-product&matt_product_partition_id=2456031765048&matt_target_id=aud-1966858076296:pla-2456031765048&cq_src=google_ads&cq_cmp=23233871478&cq_net=g&cq_plt=gp&cq_med=pla&gad_source=1&gad_campaignid=23233871478&gbraid=0AAAAAD93qcDltMoUtpu4FxYx3OdyT3iPA&gclid=Cj0KCQiAhtvMBhDBARIsAL26pjEfNEDj4XfjX0IW9mpyEu2Edqgy0Ug-DfWRAvBCB9SR2bLralL2tb8aAvCyEALw_wcB",
+            "https://www.amazon.com.br/Garrafa-Vidro-Whisky-Copos-Decora%C3%A7%C3%A3o/dp/B0DPNHH2S4/ref=asc_df_B0DPNHH2S4?mcid=c63cb3233fa83c9ab5bb1c30097dead8&tag=googleshopp00-20&linkCode=df0&hvadid=709878548112&hvpos=&hvnetw=g&hvrand=11792917751755737709&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2421615884344&psc=1&language=pt_BR&gad_source=1",
+            "https://www.amazon.com.br/Tapete-Algod%C3%A3o-R%C3%BAstico-Decora%C3%A7%C3%A3o-Chevron/dp/B09VY4QMS9/ref=asc_df_B09VY4QMS9?mcid=4152383a968338338385fc43c5953cee&tag=googleshopp00-20&linkCode=df0&hvadid=709968341182&hvpos=&hvnetw=g&hvrand=8124305786396114399&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-1685882944924&psc=1&language=pt_BR&gad_source=1",
+            "https://www.amazon.com.br/Tapete-Redondo-Quarto-Escrit%C3%B3rio-Macio/dp/B0CT95DXHF/ref=asc_df_B0CT95DXHF?mcid=3ed3c4f909cd361aaf1ba5e2eb76b4e3&tag=googleshopp00-20&linkCode=df0&hvadid=709968341182&hvpos=&hvnetw=g&hvrand=17922148371166781646&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-2303827594062&language=pt_BR&gad_source=1&th=1",
+            "https://www.amazon.com.br/Condimentos-Girat%C3%B3rio-Frascos-Cromado-FUTURO/dp/B08QM88LFJ/ref=asc_df_B08QM88LFJ?mcid=f36d257fc24f3e128c0d0bb573c86ee9&tag=googleshopp00-20&linkCode=df0&hvadid=709870389015&hvpos=&hvnetw=g&hvrand=956424275535758931&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9196813&hvtargid=pla-1522614870877&psc=1&language=pt_BR&gad_source=1",
+            "https://produto.mercadolivre.com.br/MLB-4086748672-adorno-centro-mesa-linear-folha-decoraco-luxo-45cm-mart-_JM?matt_tool=73328821&matt_internal_campaign_id=&matt_word=&matt_source=google&matt_campaign_id=22090354061&matt_ad_group_id=197094178011&matt_match_type=&matt_network=g&matt_device=c&matt_creative=792355616607&matt_keyword=&matt_ad_position=&matt_ad_type=pla&matt_merchant_id=619403691&matt_product_id=MLB4086748672&matt_product_partition_id=2454649095081&matt_target_id=aud-1966858076296:pla-2454649095081&cq_src=google_ads&cq_cmp=22090354061&cq_net=g&cq_plt=gp&cq_med=pla&gad_source=1&gad_campaignid=22090354061&gbraid=0AAAAAD93qcC4B4NUNkETf6TL9d2Vbgvgw&gclid=Cj0KCQiAhtvMBhDBARIsAL26pjE0axeqmPjvcdPPCZfPGTj_I1oECQpEu8apFnfCfUq4gfuJVJAOIQsaAkfsEALw_wcB",
+            "--",
+            "--",
+            "--",
+            
+        ];
+
+
+        let reservados = [];
+        let presenteAtual = null;
+
+        function montarLista() {
+            const lista = document.getElementById("lista");
+            lista.innerHTML = "";
+
+            presentes.forEach((nome, index) => {
+                const numero = index + 1;
+                const reservado = reservados.includes(numero);
+                const imagem = `img/${String(numero).padStart(2, '0')}.jpg`;
+
+                lista.innerHTML += `
+        <div class="card">
+            <img loading="lazy" src="${imagem}" onerror="this.src='img/placeholder.jpg'">
+            <div class="card-content">
+                <div class="numero">#${numero}</div>
+                <h3>${nome}</h3>
+
+                <button class="${reservado ? 'indisponivel' : ''}" 
+                    ${reservado ? 'disabled' : ''} 
+                    onclick="abrir(${index})">
+                    ${reservado ? 'Indisponível' : 'Reservar'}
+                </button>
+
+                <button class="sugestao"
+                    onclick="window.open('${linksCompra[index]}','_blank')">
+                    Link sugestivo
+                </button>
+
+            </div>
+        </div>`;
+            });
+        }
+
+        function carregarReservados() {
+            fetch(URL_SCRIPT)
+                .then(res => res.json())
+                .then(data => {
+                    reservados = data;
+                    montarLista();
+                });
+        }
+
+        function abrir(i) {
+            presenteAtual = i;
+            document.getElementById("modal").style.display = "flex";
+        }
+
+        function fechar() {
+            document.getElementById("modal").style.display = "none";
+        }
+
+        function confirmar() {
+            const nome = document.getElementById("nome").value.trim();
+            const telefone = document.getElementById("telefone").value.trim();
+            if (!nome || !telefone) { alert("Preencha todos os campos"); return; }
+
+            fetch(URL_SCRIPT, {
+                method: "POST",
+                body: JSON.stringify({
+                    numero: presenteAtual + 1,
+                    presente: presentes[presenteAtual],
+                    nome: nome,
+                    telefone: telefone
+                })
+            }).then(() => {
+                carregarReservados();
+                fechar();
+            });
+        }
+
+        /* MÁSCARA TELEFONE */
+        document.getElementById("telefone").addEventListener("input", function (e) {
+            let v = e.target.value.replace(/\D/g, "");
+            if (v.length > 11) v = v.slice(0, 11);
+            if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4}).*/, "($1) $2-$3");
+            else if (v.length > 6) v = v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, "($1) $2-$3");
+            else if (v.length > 2) v = v.replace(/^(\d{2})(\d*)/, "($1) $2");
+            else v = v.replace(/^(\d*)/, "($1");
+            e.target.value = v;
+        });
+
+        carregarReservados();
+
+    </script>
+
+</body>
+
+</html>
